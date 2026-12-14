@@ -1,0 +1,23 @@
+{
+  "_comment": "Non-secret settings. Copy to config.json and edit, or let the setup wizard write it. Safe to share for support purposes: contains no credentials.",
+
+  "imap_host": "imap.gmail.com",
+  "imap_port": 993,
+  "mailbox": "INBOX",
+
+  "subject_filter": "New booking confirmation:",
+  "lookback_days": 3,
+
+  "commission_percent": 0,
+
+  "currency_code": "USD",
+
+
+  "properties": [
+    {
+      "hipcamp_listing": "Example Listing Name As It Appears In The Email",
+      "property_id": 123456,
+      "room_type_id": 654321
+    }
+  ]
+}

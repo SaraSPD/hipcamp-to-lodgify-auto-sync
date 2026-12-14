@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hipcamp → Lodgify Sync · Setup</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <h1>Hipcamp → Lodgify Sync</h1>
+    <p class="lede">
+      This page runs on your own computer. Your API key and mailbox password are
+      saved locally and are never sent anywhere else.
+    </p>
+  </header>
+
+  <!-- 1. Lodgify ------------------------------------------------------- -->
+  <section class="card">
+    <h2><span class="step">1</span> Connect Lodgify</h2>
+
+    <div class="field">
+      <label for="api-key">Lodgify API key</label>
+      <p class="help">
+        In Lodgify, go to <strong>Settings → Public API</strong> and copy the key.
+        It works across your whole account, so treat it like a password.
+        {% if existing.has_api_key %}
+        <br><span class="saved-note">A key is already saved. Leave this blank to keep it.</span>
+        {% endif %}
+      </p>
+      <input type="password" id="api-key" autocomplete="off"
+             placeholder="{% if existing.has_api_key %}••••••••  (already saved){% else %}Paste your API key{% endif %}">
+    </div>
+
+    <button type="button" class="btn" id="test-lodgify">Test connection</button>
+    <div class="status" id="lodgify-status" role="status"></div>
+  </section>
+
+  <!-- 2. Mailbox ------------------------------------------------------- -->
+  <section class="card">
+    <h2><span class="step">2</span> Connect your mailbox</h2>
+    <p class="help">
+      The account that receives Hipcamp booking confirmation emails.
+    </p>
+
+    <div class="field">
+      <label for="provider">Email provider</label>
+      <select id="provider">
+        {% for key, preset in providers.items() %}
+        <option value="{{ key }}">{{ preset.label }}</option>
+        {% endfor %}
+        <option value="custom">Other (enter manually)</option>
+      </select>
+    </div>
+
+    <p class="help">
+      Choosing your provider above fills in the next two boxes correctly.
+      <strong>Leave them exactly as they are</strong> unless your email is run on
+      a custom server by your own company.
+    </p>
+
+    <div class="row">
+      <div class="field">
+        <label for="imap-host">Mail server</label>
+        <p class="help">Filled in for you.</p>
+        <input type="text" id="imap-host" value="{{ existing.imap_host or 'imap.gmail.com' }}">
+      </div>
+      <div class="field narrow">
+        <label for="imap-port">Port</label>
+        <p class="help">Leave as <strong>993</strong>.</p>
+        <input type="number" id="imap-port" value="{{ existing.imap_port or 993 }}">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="imap-user">Email address</label>
+      <input type="email" id="imap-user" autocomplete="off"
+             value="{{ existing.imap_user or '' }}" placeholder="you@example.com">
+    </div>
+
+    <div class="field">
+      <label for="imap-password">App password</label>
+      <p class="help" id="password-help"></p>
+      <input type="password" id="imap-password" autocomplete="off"
+             placeholder="{% if existing.has_password %}••••••••  (already saved){% else %}App-specific password{% endif %}">
+      {% if existing.has_password %}
+      <p class="help"><span class="saved-note">A password is already saved. Leave this blank to keep it.</span></p>
+      {% endif %}
+    </div>
+
+    <button type="button" class="btn" id="test-email">Test connection</button>
+    <div class="status" id="email-status" role="status"></div>
+
+    <div class="field" id="mailbox-field" hidden>
+      <label for="mailbox">Folder / label to watch</label>
+      <p class="help">
+        Pick the folder your Hipcamp emails land in. If you filter them into a
+        label, choose it here; otherwise use INBOX.
+      </p>
+      <select id="mailbox"></select>
+    </div>
+  </section>
+
+  <!-- 3. Settings ------------------------------------------------------ -->
+  <section class="card">
+    <h2><span class="step">3</span> Booking settings</h2>
+
+    <div class="field">
+      <label for="commission">Commission to deduct (%)</label>
+      <p class="help">
+        Hipcamp's cut. The reservation total in Lodgify is reduced by this much,
+        so your figures reflect what you actually receive. Enter <code>15</code>
+        for 15%, or <code>0</code> to record the full amount.
+      </p>
+      <input type="number" id="commission" min="0" max="99" step="0.01"
+             value="{{ existing.commission_percent if existing.commission_percent is not none else 0 }}">
+    </div>
+
+    <div class="field">
+      <label for="subject-filter">Email subject contains</label>
+      <p class="help">Only emails whose subject contains this text are processed.</p>
+      <input type="text" id="subject-filter"
+             value="{{ existing.subject_filter or 'New booking confirmation:' }}">
+    </div>
+
+    <div class="row">
+      <div class="field narrow">
+        <label for="lookback">Look back (days)</label>
+        <p class="help">How far back to search on each run.</p>
+        <input type="number" id="lookback" min="1" max="90"
+               value="{{ existing.lookback_days or 3 }}">
+      </div>
+      <div class="field narrow">
+        <label for="currency">Currency</label>
+        <p class="help">Three-letter code, e.g. USD.</p>
+        <input type="text" id="currency" maxlength="3" value="{{ existing.currency_code or 'USD' }}">
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Properties ---------------------------------------------------- -->
+  <section class="card">
+    <h2><span class="step">4</span> Match your listings</h2>
+    <p class="help">
+      Each Hipcamp listing needs to point at the matching Lodgify property. The
+      listing name must match the text that appears in the booking email -
+      a partial match is fine, so <code>Sunrise Airstream</code> will match
+      <em>Coastal Sunrise Airstream - Bay View</em>.
+    </p>
+    <p class="help" id="properties-hint">
+      Test your Lodgify connection above and your properties will appear here as
+      a dropdown. You can also enter IDs by hand.
+    </p>
+
+    <div id="property-rows"></div>
+    <button type="button" class="btn btn-secondary" id="add-property">+ Add another listing</button>
+  </section>
+
+  <!-- 5. Save ---------------------------------------------------------- -->
+  <section class="card">
+    <h2><span class="step">5</span> Save</h2>
+    <p class="help">
+      Writes <code>.env</code> (your secrets) and <code>config.json</code>
+      (everything else) into the project folder. Both are excluded from git.
+    </p>
+    <button type="button" class="btn btn-primary" id="save">Save configuration</button>
+    <div class="status" id="save-status" role="status"></div>
+  </section>
+
+  <!-- 6. Schedule ------------------------------------------------------ -->
+  <section class="card">
+    <h2><span class="step">6</span> Run it automatically</h2>
+
+    {% if schedule.supported %}
+    <p class="help">
+      Set this once and the sync runs by itself in the background. No terminal,
+      no window, nothing to remember. You'll get a notification whenever a
+      booking is created, and silence when there's nothing new.
+    </p>
+
+    <div class="field">
+      <label for="interval">Check for new bookings every</label>
+      <p class="help">
+        Every 15 minutes suits most hosts. Checking more often doesn't get you
+        bookings any sooner than Hipcamp sends the email.
+      </p>
+      <select id="interval">
+        <option value="5">5 minutes</option>
+        <option value="10">10 minutes</option>
+        <option value="15">15 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="60">1 hour</option>
+        <option value="180">3 hours</option>
+        <option value="720">12 hours</option>
+        <option value="1440">Once a day</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn btn-primary" id="schedule-install">
+      Turn on automatic syncing
+    </button>
+    <button type="button" class="btn btn-secondary" id="schedule-uninstall" hidden>
+      Turn it off
+    </button>
+    <div class="status" id="schedule-status" role="status"></div>
+
+    <p class="help" id="schedule-current"></p>
+
+    <p class="help">
+      <strong>If scheduled runs never do anything</strong> but running it by hand
+      works, macOS is blocking background access to your files. Grant Full Disk
+      Access under System Settings &rarr; Privacy &amp; Security, or keep this
+      project outside Desktop, Documents and Downloads.
+    </p>
+    {% else %}
+    <p class="help">
+      Automatic scheduling is set up from here on macOS only. On Linux, add a
+      cron entry instead - see the README for the exact line.
+    </p>
+    {% endif %}
+  </section>
+
+  <!-- 7. Done ---------------------------------------------------------- -->
+  <section class="card">
+    <h2><span class="step">7</span> You're set</h2>
+    <p class="help">
+      Before letting it run unattended, it's worth doing a test that changes
+      nothing. In Terminal, from this project folder:
+    </p>
+    <ol class="next-steps-list">
+      <li><code>.venv/bin/python run_pipeline.py --dry-run --all</code><br>
+        Shows what it <em>would</em> create, without touching Lodgify and
+        without marking any email as read.</li>
+      <li>Double-click <code>run_sync.command</code> for a real run you can
+        watch.</li>
+      <li><code>.venv/bin/python run_pipeline.py --summary</code> tells you what
+        the last run did.</li>
+    </ol>
+    <button type="button" class="btn btn-secondary" id="close-wizard">Close the wizard</button>
+  </section>
+</main>
+
+<script>
+  window.PROVIDERS = {{ providers | tojson }};
+  window.EXISTING_PROPERTIES = {{ (existing.properties or []) | tojson }};
+  window.EXISTING_MAILBOX = {{ (existing.mailbox or 'INBOX') | tojson }};
+  window.SCHEDULE = {{ schedule | tojson }};
+  window.DEFAULT_INTERVAL = {{ default_interval | tojson }};
+</script>
+<script src="{{ url_for('static', filename='wizard.js') }}"></script>
+</body>
+</html>

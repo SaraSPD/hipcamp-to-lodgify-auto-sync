@@ -1,0 +1,18 @@
+Subject: New booking confirmation: Katherine Johnson
+
+*Booking number:* 84213774
+
+*Listing:* Sunrise Airstream by the Bay
+
+• *Guest name:* Katherine Johnson de Silva
+• *Guest email:* katherine.johnson@example.com
+• *Guest phone number:* +1 (555) 010-3311
+
+*Check in:* Fri, Jun 6, 2025
+*Check out:* Sun, Jun 8, 2025
+
+3 Adults, 2 Children, 0 Pets
+
+*Extras:* Late checkout
+
+*Total amount:* $1,234.56

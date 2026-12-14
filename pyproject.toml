@@ -1,0 +1,29 @@
+# Tooling configuration only -- this project is run from a checkout, not
+# installed as a package, so there is no [project] table here.
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+extend-exclude = [".venv", "wizard/static"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes (real bugs: unused imports, undefined names)
+    "I",    # import sorting
+    "B",    # bugbear
+    "SIM",  # simplify
+]
+# "UP" (pyupgrade) is deliberately not enabled. It would rewrite every
+# typing.Optional/Dict/List into PEP 604/585 syntax, but this runs on the
+# Python 3.9 that macOS ships; the explicit typing style is consistent and
+# intentional, not legacy.
+
+[tool.ruff.lint.per-file-ignores]
+# Nested `with patch(...)` blocks read better than one combined statement
+# when each patch is conceptually a separate piece of setup.
+"tests/*" = ["E501", "SIM117"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -1,0 +1,25 @@
+Subject: New booking confirmation: Ada Lovelace
+
+Hi there,
+
+You have a new booking. Here are the details.
+
+Booking number: 84213771
+
+Listing: Sunrise Airstream by the Bay
+
+Guest name: Ada Lovelace
+Guest email: ada.lovelace@example.com
+Guest phone number: +1 (555) 010-4477
+
+Check in: Monday, March 3, 2025
+Check out: Wednesday, March 5, 2025
+
+2 Adults, 1 Child, 1 Pet
+
+Extras: 2 Bundles of Firewood
+
+Total amount: $412.50
+
+Thanks,
+The Hipcamp Team

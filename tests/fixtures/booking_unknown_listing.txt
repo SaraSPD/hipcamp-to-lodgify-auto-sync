@@ -1,0 +1,16 @@
+Subject: New booking confirmation: Alan Turing
+
+Booking number: 84213773
+
+Listing: A Cabin That Is Not In The Property Map
+
+Guest name: Alan Turing
+Guest email: alan.turing@example.com
+Guest phone number: +1 (555) 010-9922
+
+Check in: Tuesday, April 1, 2025
+Check out: Thursday, April 3, 2025
+
+2 Adults
+
+Total amount: $200.00

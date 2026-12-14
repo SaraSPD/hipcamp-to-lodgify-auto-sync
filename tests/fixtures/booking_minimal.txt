@@ -1,0 +1,15 @@
+Subject: New booking confirmation: Grace
+
+Booking number: 84213772
+
+Listing: Redwood Meadow Site
+
+Guest name: Grace
+Guest email: grace@example.com
+
+Check in: March 10, 2025
+Check out: March 11, 2025
+
+1 Adult
+
+Total amount: $95
