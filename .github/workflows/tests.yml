@@ -8,13 +8,22 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         # 3.9 is what macOS ships and what this runs on in production;
         # the newer versions guard against accidental 3.9-only assumptions.
-        python-version: ["3.9", "3.11", "3.12"]
+        #
+        # 3.9 is pinned to ubuntu-22.04 because ubuntu-latest (now 26.04) no
+        # longer provides a prebuilt 3.9 for setup-python.
+        include:
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.11"
+            os: ubuntu-latest
+          - python-version: "3.12"
+            os: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
